@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Research studio · Seunghu Kim</title>
+  <link rel="icon" href="/files/favicon.jpg">
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script src="/studio/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <a href="/" class="identity">Seunghu Kim</a>
+      <div class="mast-links"><span class="mast-label">Private workspace</span>
+        <a class="brief-link" href="https://lus.arch.ethz.ch/doctoral-program/about/" target="_blank" rel="noopener noreferrer">Application brief <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <div>
+        <h1>Research studio</h1>
+        <p class="programme">Doctoral Fellowship in Landscape and Urban Studies · ETH Zürich</p>
+      </div>
+
+    </div>
+    <div class="sticky-tools">
+      <div class="workspace-toolbar">
+        <nav aria-label="Research studio" class="views">
+          <a href="#manuscript" data-view="manuscript">Manuscript</a>
+          <a href="#evidence" data-view="evidence">Evidence library</a>
+          <a href="#addenda" data-view="addenda">Addenda</a>
+        </nav>
+        <div class="actions">
+          <button type="button" id="save" class="primary" disabled>Save draft</button>
+          <button type="button" id="preview" disabled>Preview</button>
+          <button type="button" id="release" disabled>Export edition</button>
+        </div>
+      </div>
+      <div class="status-bar">
+        <label class="chapter-jump" hidden>Page <select id="chapter-jump" aria-label="Document page"></select></label>
+        <span id="state" role="status" aria-live="polite">Opening your private draft…</span>
+        <button id="reload" type="button" hidden>Reload saved draft</button>
+        <button id="backup" type="button" hidden>Download my edits</button>
+      </div>
+    </div>
+    <section id="handoff" class="handoff" aria-labelledby="handoff-title" hidden>
+      <div>
+        <h2 id="handoff-title">Publish this edition</h2>
+        <p>Download the file, choose it on GitHub, and commit <code>edition.json</code> to <code>main</code> to update your site.</p>
+      </div>
+      <div class="inline-actions">
+        <a class="action-link" href="/phd/edition.json" download="edition.json">Download edition.json</a>
+        <a class="action-link" href="https://github.com/urban-designer/portfolio/upload/main/phd" target="_blank" rel="noopener noreferrer">Upload edition to GitHub</a>
+      </div>
+    </section>
+    <div id="workspace" tabindex="-1" aria-busy="true"></div>
+    <noscript>Enable JavaScript to open the research studio.</noscript>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-heading">
+    <form method="dialog">
+      <h2 id="dialog-heading"></h2>
+      <p id="dialog-copy"></p>
+      <div class="dialog-actions"><button value="cancel">Cancel</button><button class="primary" id="dialog-confirm" value="confirm"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

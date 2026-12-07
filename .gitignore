@@ -1,0 +1,6 @@
+# The author's private material and Python runtime files
+/_studio/starter.json
+__pycache__/
+*.sqlite*
+*.db
+*.db-*

@@ -93,6 +93,22 @@ li {
 }
 
 /* Buttons */
+.proposal-button {
+  display: inline-flex;
+  gap: 1rem;
+  align-items: center;
+  padding: .32rem .85rem;
+  border: 1px solid #2c3e50;
+  border-radius: 2px;
+  color: #2c3e50;
+}
+
+.proposal-button:hover, .proposal-button:focus-visible {
+  background: #2c3e50;
+  color: white;
+  text-decoration: none;
+}
+
 .button {
   padding: 0.4rem 0.8rem;
   font-size: 0.9rem;

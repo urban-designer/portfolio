@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light;
+  --paper: #fafaf8;
+  --tools-height: 5.5rem;
+  --ink: #212c27;
+  --muted: #59655e;
+  --accent: #245a43;
+  --line: #c9cfc6;
+  --wash: #edf1e8;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Helvetica Neue", Arial, sans-serif;
+}
+html {scroll-padding-top: calc(var(--tools-height) + .8rem)}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans)}
+h1, h2, h3, h4, p {margin: 0}
+h1, h2, h3 {font-family: var(--serif); font-weight: 400}
+h1 {font-size: clamp(1.75rem, 3vw, 2rem); line-height: 1.1; letter-spacing: -.025em}
+h2 {font-size: clamp(1.32rem, 2vw, 1.65rem); line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere}
+h3 {font-size: 1.45rem; line-height: 1.2; letter-spacing: -.02em}
+a {color: var(--accent); text-underline-offset: .18em}
+button, input, select, textarea {font: inherit}
+button, .action-link {display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 4px; padding: .45rem .8rem; min-height: 2.4rem; background: #fff; color: var(--ink); font-size: .86rem; font-weight: 540; line-height: 1.35; cursor: pointer; text-decoration: none}
+button:hover:not(:disabled), .action-link:hover {border-color: var(--accent); color: var(--accent); background: var(--wash)}
+button.primary {background: var(--accent); border-color: var(--accent); color: white}
+button.primary:hover:not(:disabled) {background: #183e2e; color: white}
+button:disabled {opacity: .48; cursor: default}
+button.quiet {background: transparent}
+button.remove {color: #8a392e}
+button, input, textarea, select, a {touch-action: manipulation}
+:is(button, input, textarea, select, a, summary):focus-visible {outline: 2px solid var(--accent); outline-offset: 4px}
+.skip {position: absolute; left: .5rem; top: .5rem; padding: .5rem; transform: translateY(-180%); z-index: 3; background: white}
+.skip:focus {transform: none}
+.frame {width: min(1140px, calc(100% - 5rem)); margin: 0 auto}
+.mast {border-bottom: 1px solid var(--line)}
+.mast-inner, .intro, .workspace-toolbar, .status-bar, .section-head, .row, .field-meta {display: flex; align-items: center; justify-content: space-between; gap: 1rem}
+.mast-inner {min-height: 2.25rem}
+.mast-links {display: flex; align-items: center; gap: .8rem}
+.identity {font: 1rem var(--serif); text-decoration: none; color: var(--ink)}
+.mast-label, .field-meta, .hint, .status-bar, .subtle {font: .83rem/1.45 var(--sans); color: var(--muted)}
+.intro {align-items: center; padding: .85rem 0 .75rem}
+.programme {margin-top: .2rem; color: var(--muted); font: .85rem/1.4 var(--sans)}
+.brief-link {font-size: .86rem; white-space: nowrap}
+.sticky-tools {position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line)}
+.workspace-toolbar {border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 3rem}
+.views, .actions, .dialog-actions, .inline-actions, .citation-row {display: flex; gap: .55rem; align-items: center; flex-wrap: wrap}
+.views {gap: 1.45rem}
+.views a {padding: .75rem 0; color: var(--muted); font-size: .94rem; font-weight: 550; text-decoration: none; border-bottom: 2px solid transparent}
+.views a[aria-current="page"] {color: var(--accent); border-color: var(--accent)}
+.views a:hover {color: var(--accent)}
+.status-bar {min-height: 1.7rem; justify-content: flex-end; gap: .6rem; flex-wrap: wrap}
+.chapter-jump {display: none}
+.status-bar[data-kind="error"] {color: #8a392e}
+.status-bar button {min-height: 1.8rem; padding: .2rem .6rem; font-size: .8rem}
+#workspace {padding: .9rem 0 3rem}
+#workspace:focus {outline: none}
+.layout {display: grid; grid-template-columns: minmax(180px, 235px) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2rem); align-items: start}
+.rail {position: sticky; top: calc(var(--tools-height) + .85rem); max-height: calc(100dvh - var(--tools-height) - 1.6rem); overflow-y: auto; display: grid; gap: .2rem; font-size: .85rem}
+.rail-heading {font-size: .76rem; color: var(--muted); font-weight: 650; margin: 0 0 .65rem}
+.rail button {text-align: left; justify-content: flex-start; background: transparent; border-color: transparent; padding: .53rem .7rem .53rem .65rem; border-radius: 0; border-left-width: 2px; overflow-wrap: anywhere}
+.rail button[aria-current="true"] {background: var(--wash); border-left-color: var(--accent); color: var(--accent)}
+.paper {background: #fff; padding: clamp(1rem, 2vw, 1.55rem); border: 1px solid var(--line); border-radius: 3px; min-width: 0}
+.paper > * + * {margin-top: 1rem}
+.section-head {align-items: start}
+.section-head p {margin-top: .45rem}
+.section-head button {flex-shrink: 0}
+.field {display: grid; gap: .4rem; min-width: 0}
+.field-label, .field label, .control-name {font-size: .9rem; font-weight: 620; line-height: 1.4}
+input:not([type="checkbox"]), select, textarea {display: block; width: 100%; max-width: 100%; min-width: 0; border: 1px solid #b9c1b8; border-radius: 3px; padding: .63rem .75rem; color: var(--ink); background: #fff}
+textarea {resize: vertical; min-height: 5rem; line-height: 1.55}
+textarea.prose {font: 1.07rem/1.63 var(--serif)}
+input[type="checkbox"] {accent-color: var(--accent); width: 1.05rem; height: 1.05rem}
+.check {display: inline-flex; align-items: center; gap: .55rem; font-size: .9rem}
+.field-meta {justify-content: flex-end}
+.over {color: #8a392e; font-weight: 630}
+.field-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem}
+.field-grid .wide {grid-column: 1/-1}
+.divider {border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0}
+.collection {display: grid; gap: .55rem}
+.record-button {display: block; text-align: left; width: 100%; padding: .8rem; min-width: 0; overflow-wrap: anywhere; border-radius: 2px}
+.record-button[aria-current="true"] {background: var(--wash); border-color: var(--accent)}
+.record-button strong, .record-button small {display: block}
+.record-button small {color: var(--muted); margin-top: .2rem}
+.empty {color: var(--muted); font-family: var(--serif)}
+.citation-row {border-top: 1px solid var(--line); padding-top: 1rem; align-items: end}
+.citation-row .field {flex: 1 1 12rem}
+.photo {display: block; max-width: 100%; max-height: 22rem; object-fit: contain; border: 1px solid var(--line)}
+.notice {padding: .8rem 1rem; border-left: 2px solid var(--accent); color: var(--muted); background: var(--wash); font-size: .86rem}
+dialog {width: min(29rem, calc(100% - 2rem)); padding: 1.6rem; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 0 1rem 4rem #17231b35}
+dialog::backdrop {background: #17231b55}
+dialog h2 {font-size: 1.9rem}
+dialog p {margin: .8rem 0 1.4rem; font-size: .95rem}
+.dialog-actions {justify-content: flex-end}
+@media (max-width: 850px) {
+  .frame {width: calc(100% - 2.5rem)}
+  .workspace-toolbar {flex-wrap: wrap; gap: .3rem; padding: .25rem 0}
+  .layout {grid-template-columns: minmax(150px, 180px) minmax(0, 1fr); gap: 1.2rem}
+}
+@media (max-width: 620px) {
+  .frame {width: calc(100% - 1.8rem)}
+  .intro {padding: .55rem 0}
+  .mast-inner {gap: .3rem}
+  .mast-links {gap: .45rem}
+  .mast-label {font-size: .69rem}
+  .brief-link {font-size: .76rem}
+  .layout {grid-template-columns: minmax(0, 1fr)}
+  .rail {position: static; max-height: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem}
+  .rail-heading, .rail > .field, .rail > .collection, .rail > .hint {grid-column: 1/-1}
+  .collection {max-height: 15rem; overflow-y: auto}
+  .rail.document-rail {display: none}
+  .chapter-jump {display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; flex: 1 1 9rem; min-width: 0}
+  .chapter-jump select {font-size: .8rem; padding: .2rem .25rem; max-width: 16rem; height: 2rem}
+  .workspace-toolbar {display: grid; gap: .12rem}
+  .views {gap: 1rem; flex-wrap: nowrap}
+  .views a {padding: .3rem 0}
+  .actions {gap: .35rem; flex-wrap: nowrap}
+  .actions button {min-height: 2rem; padding: .25rem .55rem}
+  .field-grid {grid-template-columns: minmax(0, 1fr)}
+  .row, .section-head {flex-wrap: wrap}
+  .paper {padding: 1.1rem}
+  .status-bar {justify-content: flex-start; padding: .25rem 0; gap: .4rem}
+  #state {font-size: .74rem; margin-left: auto}
+  #workspace {padding-top: .8rem}
+}
+.reference-tools {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .7rem; border-top: 1px solid var(--line); padding-top: .7rem}
+.reference-tools .citation-row {padding: 0; border: 0; flex-wrap: nowrap; gap: .4rem}
+.reference-tools .citation-row .field {flex: 1 1 8rem}
+.reference-tools .citation-row button {flex-shrink: 0}
+.section-block {display: grid; gap: .65rem; padding: .85rem 0 .1rem; border-top: 1px solid var(--line)}
+.section-block .remove {justify-self: start}
+
+.handoff {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .85rem; padding: 1.1rem; border-left: 3px solid var(--accent); background: var(--wash)}
+.handoff h2 {font-size: 1.3rem}
+.handoff p {margin-top: .3rem; max-width: 59ch; font-size: .87rem}
