@@ -7,6 +7,9 @@
   <title>Research studio · Seunghu Kim</title>
   <link rel="icon" href="/files/favicon.jpg">
   <link rel="stylesheet" href="/studio/studio.css">
+  <link rel="stylesheet" href="/studio/evidence-picker.css">
+  <script src="/studio/writing-surface.js" defer></script>
+  <script src="/studio/evidence-picker.js" defer></script>
   <script src="/studio/studio.js" defer></script>
 </head>
 <body>
@@ -20,24 +23,24 @@
     </div>
   </header>
   <main class="frame">
-    <div class="intro">
-      <div>
-        <h1>Research studio</h1>
-        <p class="programme">Doctoral Fellowship in Landscape and Urban Studies · ETH Zürich</p>
-      </div>
-
-    </div>
+    <div class="intro"><h1>Research studio</h1></div>
     <div class="sticky-tools">
       <div class="workspace-toolbar">
         <nav aria-label="Research studio" class="views">
-          <a href="#manuscript" data-view="manuscript">Manuscript</a>
+          <a href="#manuscript" data-view="manuscript">Write</a>
           <a href="#evidence" data-view="evidence">Evidence library</a>
-          <a href="#addenda" data-view="addenda">Addenda</a>
+          <a href="#addenda" data-view="addenda">Figures &amp; timeline</a>
         </nav>
         <div class="actions">
-          <button type="button" id="save" class="primary" disabled>Save draft</button>
+          <button type="button" id="focus-mode" aria-pressed="false" hidden>Focus</button>
           <button type="button" id="preview" disabled>Preview</button>
-          <button type="button" id="release" disabled>Export edition</button>
+          <details class="file-menu">
+            <summary>File</summary>
+            <div>
+              <button type="button" id="save" disabled>Save draft</button>
+              <button type="button" id="release" disabled>Export edition</button>
+            </div>
+          </details>
         </div>
       </div>
       <div class="status-bar">

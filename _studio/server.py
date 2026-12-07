@@ -375,7 +375,10 @@ class Handler(BaseHTTPRequestHandler):
         public_files = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css",
                         "/contents/resume.html": "contents/resume.html", "/phd/": "phd/index.html"}
         studio_files = {"/studio/": "index.html", "/studio/index.html": "index.html",
-                        "/studio/studio.css": "studio.css", "/studio/studio.js": "studio.js"}
+                        "/studio/studio.css": "studio.css", "/studio/studio.js": "studio.js",
+                        "/studio/writing-surface.js": "writing-surface.js",
+                        "/studio/evidence-picker.js": "evidence-picker.js",
+                        "/studio/evidence-picker.css": "evidence-picker.css"}
         if path in studio_files:
             filename = STUDIO / studio_files[path]
             allowed_dir = STUDIO

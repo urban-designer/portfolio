@@ -168,6 +168,8 @@ async function loadDraft() {
     const data = await api("draft");
     state.revision = data.revision;
     state.draft = data.draft;
+    const lastPage = Number(sessionStorage.getItem("studio-page") ?? -1);
+    state.page = Number.isInteger(lastPage) && lastPage >= -1 && lastPage < state.draft.pages.length ? lastPage : -1;
     state.conflict = state.dirty = false;
     state.source = state.draft.sources[0]?.id;
     state.figure = state.draft.figures[0]?.id;
@@ -218,45 +220,57 @@ function countUses(source) {
     ...state.draft.pages.flatMap(page => [page.heading, ...page.sections.flatMap(section => [section.heading, section.body])])];
   return content.reduce((sum, text) => sum + (text || "").split(citeToken(source)).length - 1, 0);
 }
-function counter(textarea, limit) {
+function counter(input, read, limit) {
   const count = node("p", "field-meta");
   function update() {
-    const value = words(textarea.value);
+    const value = words(read());
     count.textContent = limit ? value + " / " + limit + " words" : value + " words";
     count.classList.toggle("over", Boolean(limit && value > limit));
   }
   update();
-  textarea.addEventListener("input", update);
+  input.addEventListener("input", update);
   return count;
 }
-function markerTool(target, label, placeholder, options, actionLabel) {
-  const row = node("div", "citation-row");
-  const select = pick([["", placeholder], ...options], "");
-  select.disabled = !options.length;
-  const insert = action(actionLabel, () => {
-    const textarea = target();
-    if (!textarea || !select.value) return;
-    const before = textarea.value.slice(0, textarea.selectionStart);
-    const lead = before && !/\s$/.test(before) ? " " : "";
-    textarea.setRangeText(lead + "[[" + select.value + "]]", textarea.selectionStart, textarea.selectionEnd, "end");
-    textarea.dispatchEvent(new Event("input"));
-    textarea.focus();
+function writingBlock(record, key, label, limit, includeFigures = false) {
+  const block = node("div", "writing-block");
+  const editor = writingSurface(record, key);
+  editor.setAttribute("aria-label", label);
+  const tools = node("div", "writing-tools");
+  const cite = action("Cite evidence", () => openEvidencePicker(editor), "text-action");
+  // Keep the insertion point when the author reaches for a toolbar control.
+  cite.addEventListener("mousedown", event => event.preventDefault());
+  editor.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === "e") {
+      event.preventDefault();
+      openEvidencePicker(editor);
+    }
   });
-  insert.disabled = true;
-  select.addEventListener("change", () => {insert.disabled = !select.value;});
-  row.append(field(label, select), insert);
-  return row;
-}
-function citationTool(target) {
-  return markerTool(target, "Cite a source", "Choose a source", sourceOptions(), "Insert citation");
-}
-function figureTool(target) {
-  const figures = state.draft.figures.filter(figure => figure.include);
-  const options = figures.map((figure, index) => ["fig:" + figure.id, "Figure " + (index + 1) + " · " + (figure.caption || "Untitled illustration")]);
-  return markerTool(target, "Refer to a figure", figures.length ? "Choose a figure" : "Select a figure in Addenda", options, "Insert figure");
+  cite.setAttribute("aria-keyshortcuts", "Control+Shift+E Meta+Shift+E");
+  cite.title = "Search or add a passage (⌘/Ctrl + Shift + E)";
+  tools.append(cite);
+  const figures = includeFigures ? state.draft.figures.filter(figure => figure.include) : [];
+  if (figures.length) {
+    const figure = pick([["", "Insert figure…"], ...figures.map((item, i) =>
+      [item.id, "Figure " + (i + 1) + (item.caption ? " · " + item.caption : "")])], "");
+    figure.setAttribute("aria-label", "Insert figure");
+    let restoreFigureSelection;
+    figure.addEventListener("pointerdown", () => { restoreFigureSelection = captureWritingSelection(editor); });
+    figure.addEventListener("change", () => {
+      if (!figure.value) return;
+      editor.focus();
+      restoreFigureSelection?.();
+      putWritingMarker(editor, "fig:" + figure.value);
+      figure.value = "";
+    });
+    tools.append(figure);
+  }
+  tools.append(counter(editor, () => record[key], limit));
+  block.append(editor, tools);
+  return block;
 }
 function selectPage(index) {
   state.page = index;
+  sessionStorage.setItem("studio-page", String(index));
   render();
   workspace.querySelector("h2")?.scrollIntoView({block: "nearest"});
 }
@@ -272,58 +286,76 @@ function manuscript() {
   draft.pages.forEach((page, idx) => {
     rail.append(railButton((idx + 1) + ". " + (page.heading || "Untitled page"), state.page === idx, () => selectPage(idx)));
   });
+  paper.classList.add("manuscript-paper");
   if (state.page === -1) {
-    const mot = bound(draft, "motivation", {rows: 10, prose: true});
-    paper.append(heading("Short motivation statement", "Why this fellowship, and why LUS? Write up to 200 words."),
-      field("Statement", mot), counter(mot, 200), citationTool(() => mot));
+    paper.append(heading("Motivation statement"), writingBlock(draft, "motivation", "Statement", 200));
     return;
   }
   const page = draft.pages[state.page];
-  paper.append(heading("Proposal · Page " + (state.page + 1) + " of 4",
-    "Use blank lines between paragraphs. Check pagination in the reader’s print preview."));
+  const pageNumber = state.page + 1;
+  const pageLabel = () => page.heading.trim() || "Proposal page " + pageNumber;
+  const title = heading(pageLabel());
+  const settings = node("details", "source-details page-settings");
+  settings.append(node("summary", "", "Page settings"));
+  settings.append(field("Page heading", bound(page, "heading", {after: () => {
+    title.querySelector("h2").textContent = pageLabel();
+    const navLabel = pageNumber + ". " + pageLabel();
+    rail.querySelectorAll("button")[pageNumber].textContent = navLabel;
+    jump.options[pageNumber].text = navLabel;
+  }})));
   if (state.page === 0) {
-    const status = pick([["Working draft", "Working draft"], ["Application edition", "Application edition"]], draft.status || "Working draft");
+    const status = pick([["Working draft", "Working draft"], ["Application edition", "Application edition"]], draft.status);
     status.addEventListener("change", () => {draft.status = status.value; changed();});
-    paper.append(field("Research title", bound(draft, "title")), field("Subtitle", bound(draft, "subtitle")),
-      field("Edition status", status, "This label appears in the public reader after export and deployment."));
+    settings.append(field("Research title", bound(draft, "title")), field("Subtitle", bound(draft, "subtitle")),
+      field("Edition status", status));
   }
-  const pageTitle = bound(page, "heading", {after: value => {
-    const label = (state.page + 1) + ". " + (value || "Untitled page");
-    rail.querySelectorAll("button")[state.page + 1].textContent = label;
-    jump.options[state.page + 1].text = label;
-  }});
-  paper.append(field("Page heading", pageTitle));
-  for (const [index, section] of page.sections.entries()) {
-    const block = node("div", "section-block");
-    const title = bound(section, "heading");
-    const prose = bound(section, "body", {rows: 9, prose: true});
-    block.append(field("Section heading", title), field("Section text", prose), counter(prose));
-    const references = node("div", "reference-tools");
-    references.append(citationTool(() => prose), figureTool(() => prose));
-    block.append(references);
+  paper.append(node("p", "folio-label", "Proposal · " + pageNumber + " of 4"), title);
+  page.sections.forEach((section, index) => {
+    const sectionLabel = () => section.heading.trim() || "Section " + (index + 1);
+    const subheading = node("h3", "writing-heading", sectionLabel());
+    const block = writingBlock(section, "body", sectionLabel(), undefined, true);
+    const sectionSettings = node("div", "section-settings");
+    sectionSettings.append(field("Section " + (index + 1) + " heading", bound(section, "heading", {after: () => {
+      subheading.textContent = sectionLabel();
+      block.querySelector(".writing-surface").setAttribute("aria-label", sectionLabel());
+    }})));
     if (page.sections.length > 1) {
-      block.append(action("Remove section", async () => {
+      sectionSettings.append(action("Remove section", async () => {
         if (!await confirmAction("Remove this section?", "Its heading and text will be removed from the draft.", "Remove section")) return;
         page.sections.splice(index, 1);
         changed(); render();
       }, "quiet remove"));
     }
-    paper.append(block);
-  }
-  paper.append(action("Add section", () => {
+    settings.append(sectionSettings);
+    paper.append(subheading, block);
+  });
+  settings.append(action("Add section", () => {
     page.sections.push({heading: "", body: ""});
     changed(); render();
-    const blocks = workspace.querySelectorAll(".section-block");
-    blocks[blocks.length - 1].querySelector("input").focus();
+    const details = workspace.querySelector(".page-settings");
+    details.open = true;
+    const inputs = details.querySelectorAll(".section-settings input");
+    inputs[inputs.length - 1].focus();
   }));
+  paper.append(settings);
 }
-function addSource(previous) {
-  const source = {
+
+function createSourceRecord(previous) {
+  return {
     id: uniqueId("source"), title: previous?.title || "", author: previous?.author || "",
     year: previous?.year || "", publication: previous?.publication || "", url: previous?.url || "",
     citationLabel: previous?.citationLabel || "",
     locator: "", quote: "", notes: "", tags: [],
   };
+}
+function matchesSource(source, query = "") {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const searchable = [sourceName(source), source.citationLabel, source.publication, source.url,
+    source.quote, source.notes, ...source.tags.map(tag => "#" + tag)].join(" ").toLowerCase();
+  return terms.every(term => searchable.includes(term));
+}
+function addSource(previous) {
+  const source = createSourceRecord(previous);
   state.draft.sources.push(source);
   state.source = source.id;
   state.query = "";
@@ -338,11 +370,9 @@ function evidence() {
   search.type = "search";
   search.value = state.query;
   const redraw = () => {
-    const terms = state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     list.replaceChildren();
     for (const source of state.draft.sources) {
-      const searchable = [sourceName(source), source.citationLabel, source.publication, source.quote, source.notes, ...source.tags].join(" ").toLowerCase();
-      if (!terms.every(term => searchable.includes(term))) continue;
+      if (!matchesSource(source, state.query)) continue;
       const button = action("", () => {state.source = source.id; render();}, "record-button");
       button.append(node("strong", "", source.title || "Untitled source"));
       const detail = [source.author, source.year, source.locator, ...source.tags.map(tag => "#" + tag)].filter(Boolean).join(" · ");
@@ -350,35 +380,24 @@ function evidence() {
       if (source.id === state.source) button.setAttribute("aria-current", "true");
       list.append(button);
     }
-    if (!list.children.length) list.append(node("p", "hint", terms.length ? "No matching sources." : "Your library is empty."));
+    if (!list.children.length) list.append(node("p", "hint", state.query.trim() ? "No matching sources." : "Your library is empty."));
   };
   search.addEventListener("input", () => {state.query = search.value; redraw();});
   const add = action("Add source", () => addSource());
-  rail.append(field("Search sources or tags", search), add, list);
+  rail.append(field("Search evidence", search), add, list);
   redraw();
   const source = state.draft.sources.find(item => item.id === state.source);
   if (!source) {
-    paper.append(heading("Evidence library"), node("p", "empty", "Add a book, article, project or field observation. Record the passage and its location while you read."));
+    paper.append(heading("Evidence library"), node("p", "empty", "Choose Add source to record a passage."));
     return;
   }
   const title = heading(source.title || "Untitled source");
   title.append(action("Add another passage", () => addSource(source)));
   const locator = bound(source, "locator", {after: redraw});
   locator.dataset.locator = "";
-  const grid = node("div", "field-grid");
   const book = field("Source title", bound(source, "title", {after: value => {
     title.querySelector("h2").textContent = value || "Untitled source"; redraw();
   }}));
-  book.classList.add("wide");
-  grid.append(book, field("Author or organisation", bound(source, "author", {after: redraw})),
-    field("Year", bound(source, "year", {after: redraw})),
-    field("Publisher or publication", bound(source, "publication")),
-    field("Page or other locator", locator));
-  const url = field("Source link", bound(source, "url", {type: "url"}));
-  url.classList.add("wide"); grid.append(url);
-  const label = field("In-text citation label (optional)", bound(source, "citationLabel", {after: redraw}),
-    "For example, da Cunha, 2018. The reader adds parentheses.");
-  label.classList.add("wide"); grid.append(label);
   const tags = node("input");
   tags.value = source.tags.join(", ");
   tags.addEventListener("input", () => {
@@ -386,10 +405,22 @@ function evidence() {
     changed(); redraw();
   });
   const quote = bound(source, "quote", {rows: 4, prose: true, after: redraw});
-  const notes = bound(source, "notes", {rows: 4, after: redraw});
-  paper.append(title, grid,
-    field("Quoted passage", quote, "Private unless you deliberately quote it in the manuscript."),
-    field("Reading notes", notes), field("Tags", tags, "Separate tags with commas."));
+  const locationAndTags = node("div", "field-grid");
+  locationAndTags.append(field("Page or other locator", locator), field("Tags", tags, "Separate tags with commas."));
+  paper.append(title, book, field("Quoted passage", quote), locationAndTags);
+  const bibliography = node("details", "source-details");
+  bibliography.append(node("summary", "", "Author, source link and publication details"));
+  const grid = node("div", "field-grid");
+  grid.append(field("Author or organisation", bound(source, "author", {after: redraw})),
+    field("Year", bound(source, "year", {after: redraw})),
+    field("Publisher or publication", bound(source, "publication", {after: redraw})),
+    field("Source link", bound(source, "url", {type: "url", after: redraw})));
+  bibliography.append(grid, field("In-text citation label (optional)", bound(source, "citationLabel", {after: redraw}),
+    "For example, da Cunha, 2018."));
+  const notes = node("details", "source-details");
+  notes.append(node("summary", "", "Private reading notes"), field("Reading notes", bound(source, "notes", {rows: 4, after: redraw})));
+  const options = node("details", "source-details");
+  options.append(node("summary", "", "Citation and source options"));
   const copy = node("div", "citation-row");
   const token = node("input");
   token.readOnly = true; token.value = citeToken(source);
@@ -397,7 +428,7 @@ function evidence() {
     try { await navigator.clipboard.writeText(token.value); notify("Citation copied"); }
     catch {token.focus(); token.select(); notify("Citation selected. Use your copy shortcut.");}
   }));
-  paper.append(copy);
+  options.append(copy);
   const uses = countUses(source);
   const figures = state.draft.figures.filter(figure => figure.sourceId === source.id).length;
   const remove = action("Remove source", async () => {
@@ -413,7 +444,8 @@ function evidence() {
   if (figures) usage.push(figures + (figures === 1 ? " linked illustration" : " linked illustrations"));
   const message = usage.length ? usage.join(" and ") + ". Remove these links before deleting the source." : "This source is currently private.";
   bottom.append(node("p", "hint", message), remove);
-  paper.append(bottom);
+  options.append(bottom);
+  paper.append(bibliography, notes, options);
 }
 function figurePreview(src) {
   if (/^data:image\/(jpeg|png|webp);base64,/i.test(src)) return src;
@@ -439,9 +471,7 @@ function addenda() {
     workspace.querySelector('input[type="file"]')?.focus();
   }));
   if (state.addendum === "timeline") {
-    const timeline = bound(draft, "timeline", {rows: 10, prose: true});
-    paper.append(heading("Project timeline", "An optional addendum covering the three-and-a-half-year fellowship."),
-      field("Timeline", timeline), citationTool(() => timeline));
+    paper.append(heading("Project timeline"), writingBlock(draft, "timeline", "Timeline"));
     return;
   }
   const item = draft.figures.find(figure => figure.id === state.figure);
@@ -515,7 +545,10 @@ function render() {
   if (!state.draft) return;
   const view = location.hash.slice(1);
   state.view = ["manuscript", "evidence", "addenda"].includes(view) ? view : "manuscript";
-  get("chapter-jump").parentElement.hidden = state.view !== "manuscript";
+  const writing = state.view === "manuscript";
+  get("chapter-jump").parentElement.hidden = !writing;
+  get("focus-mode").hidden = !writing;
+  if (!writing) setWritingFocus(false);
   for (const link of document.querySelectorAll("[data-view]")) {
     if (link.dataset.view === state.view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -525,6 +558,38 @@ function render() {
   else manuscript();
 }
 get("chapter-jump").addEventListener("change", event => selectPage(Number(event.target.value)));
+function setWritingFocus(active) {
+  document.body.classList.toggle("writing-focus", active);
+  const control = get("focus-mode");
+  control.setAttribute("aria-pressed", String(active));
+  control.textContent = active ? "Exit focus" : "Focus";
+}
+let lastWritingSurface;
+workspace.addEventListener("focusin", event => {
+  if (event.target.matches(".writing-surface")) lastWritingSurface = event.target;
+});
+get("focus-mode").addEventListener("mousedown", event => event.preventDefault());
+get("focus-mode").addEventListener("click", () => {
+  const active = !document.body.classList.contains("writing-focus");
+  setWritingFocus(active);
+  const editor = lastWritingSurface?.isConnected ? lastWritingSurface : workspace.querySelector(".writing-surface");
+  editor?.focus({preventScroll: true});
+});
+const fileMenu = document.querySelector(".file-menu");
+fileMenu.addEventListener("click", event => { if (event.target.closest("button")) fileMenu.open = false; });
+document.addEventListener("pointerdown", event => {
+  if (fileMenu.open && !fileMenu.contains(event.target)) fileMenu.open = false;
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (fileMenu.open) {
+    fileMenu.open = false;
+    fileMenu.querySelector("summary").focus();
+  } else if (document.body.classList.contains("writing-focus")) {
+    setWritingFocus(false);
+    get("focus-mode").focus();
+  }
+});
 const stickyTools = document.querySelector(".sticky-tools");
 new ResizeObserver(() => {
   document.documentElement.style.setProperty("--tools-height", stickyTools.offsetHeight + "px");

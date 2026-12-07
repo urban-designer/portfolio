@@ -1,0 +1,22 @@
+.evidence-picker {width: min(39rem, calc(100% - 1.5rem)); max-height: min(90vh, 90dvh); padding: clamp(.9rem, 3vw, 1.4rem); overflow: auto}
+.evidence-picker .picker-heading, .evidence-picker .picker-search {display: flex; align-items: center; gap: .75rem; justify-content: space-between}
+.evidence-picker .picker-heading {margin-bottom: .9rem}
+.evidence-picker h2 {font-size: 1.45rem}
+.evidence-picker .picker-search {align-items: end}
+.evidence-picker .picker-search .field {flex: 1}
+.evidence-picker .picker-search button {flex: none}
+.evidence-picker .picker-results {margin: .8rem 0 0; padding: 0; list-style: none}
+.evidence-picker .picker-result {display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .8rem; padding: .7rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere}
+.evidence-picker .picker-result strong {font-size: .9rem; font-weight: 560}
+.evidence-picker blockquote {margin: .3rem 0 0; white-space: pre-line; font: .95rem/1.45 var(--serif)}
+.evidence-picker .passage-capture {display: grid; gap: .7rem; margin-bottom: .65rem}
+.evidence-picker details > .field {margin-top: .6rem}
+.evidence-picker summary {cursor: pointer; color: var(--accent); font-size: .86rem}
+.evidence-picker .hint {margin: .25rem 0 0}
+.source-inspector {overflow-wrap: anywhere}
+.source-inspector p {margin: .25rem 0; font-size: .9rem}
+.source-inspector .source-byline, .source-inspector .source-locator {color: var(--muted)}
+.source-inspector .source-passage {margin: 1rem 0; padding-left: .85rem; border-left: 2px solid var(--line); white-space: pre-wrap; font-size: 1rem}
+.source-inspector .source-notes {white-space: pre-wrap}
+.source-inspector h3 {margin-top: .8rem; font: 600 .86rem var(--sans)}
+.source-inspector > a {display: inline-block; margin-top: .8rem; font-size: .9rem}
