@@ -565,7 +565,7 @@ window.addEventListener("hashchange", syncLocation);
 async function readEdition() {
   if (isPreview) document.querySelector("#preview-notice").hidden = false;
   try {
-    const response = await fetch(isPreview ? "/api/preview" : "edition.json?v=8", { cache: "no-cache" });
+    const response = await fetch(isPreview ? "/api/preview" : "edition.json?v=9", { cache: "no-cache" });
     if (!response.ok) throw new Error();
     const data = (await response.json()) ?? {
       title: "", motivation: "", pages: [], sources: [], figures: [], timeline: ""
