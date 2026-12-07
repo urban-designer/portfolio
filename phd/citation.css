@@ -1,0 +1,60 @@
+.citation-note {
+  position: fixed;
+  z-index: 12;
+  display: block;
+  box-sizing: border-box;
+  width: 23rem;
+  margin: 0;
+  padding: .8rem .95rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #a8acae;
+  border-top: 2px solid var(--ink);
+  background: white;
+  box-shadow: 0 3px 14px rgb(20 24 28 / 12%);
+  color: var(--ink);
+  font: normal .83rem/1.45 var(--sans);
+  text-align: left;
+  text-indent: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.note-bar, .note-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+.note-bar { justify-content: space-between; }
+.note-bar button {
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  padding: .12rem .2rem;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.citation-note > cite { display: block; margin: .25rem 0; font: italic 1.05rem/1.3 var(--serif); }
+.source-author, .source-locator { display: block; }
+.source-locator { margin-top: .25rem; color: var(--muted); }
+.note-actions { margin-top: .55rem; }
+.source-plate {
+  display: grid;
+  grid-template-columns: minmax(4rem, 42%) 1fr;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  margin-top: .65rem;
+  padding: .35rem;
+  border: 1px solid var(--rule);
+  background: white;
+  text-align: left;
+  color: var(--ink);
+  cursor: zoom-in;
+}
+.source-plate img { display: block; width: 100%; height: 7.5rem; object-fit: contain; }
+.plate-credit { display: block; margin-top: .15rem; color: var(--muted); font-size: .75rem; }
+.ref-mark[aria-expanded="true"], .fig-mark[aria-expanded="true"], .ref-mark:target { background: #e5edf0; outline: 2px solid #e5edf0; }
+@media print { .citation-note { display: none !important; } }

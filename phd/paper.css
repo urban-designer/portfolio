@@ -1,7 +1,8 @@
 @page { size: A4; margin: 19mm 20mm; }
 html, body { background: white; color: black; width: 170mm; margin: 0; padding: 0; }
 body { font: 11pt/1 "Times New Roman", Times, serif; }
-.frame, .reading-room, #manuscript { display: block; width: 100%; max-width: none; padding: 0; margin: 0; border: 0; }
+.reader-sheet, .frame, .reading-room, #manuscript { display: block; width: 100%; max-width: none; padding: 0; margin: 0; border: 0; }
+.text-plate { display: none; }
 .masthead, .document-heading, .contents, .footer, .skip, .preview-notice, dialog, .print-button, .citation-note, .citation-index { display: none !important; }
 .print-only { display: block; }
 .document, .document + .document, .leaf { display: block; margin: 0; padding: 0; border: 0; }
@@ -21,13 +22,13 @@ body[data-print="proposal"] #proposal, body[data-print="addenda"] #addenda { bre
 .ref-list { font-size: 11pt; line-height: 1; margin: 0 0 12pt; padding-left: 18pt; }
 .ref-list li, .figure-caption { font: 11pt/1 "Times New Roman", Times, serif; color: black; margin: 0 0 5pt; }
 .ref-list li::marker { color: black; font: inherit; }
-.plates figure { break-inside: avoid; margin: 0 0 10pt; }
-.plates img { max-height: 106mm; max-width: 160mm; }
+.plates figure { display: block; break-inside: avoid; margin: 0 0 10pt; border: 0; padding: 0; }
+.plates img { width: auto; max-height: 106mm; max-width: 160mm; }
 .ref-list li { break-inside: avoid; }
 .enlarge { border: none; padding: 0; }
 .paper-height { height: 259mm; }
 
-.document-header { display: block; }
+.document-header { display: block; border: 0; padding: 0; }
 .fig-mark { color: black; font: inherit; }
 .ref-list li:target, .plates figure:target { outline: 0; background: white; }
 body[data-print="motivation"] #motivation .ref-mark { display: none; }

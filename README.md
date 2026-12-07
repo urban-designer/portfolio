@@ -14,7 +14,7 @@ Check out my live site here: [seunghu.kim](https://urban-designer.github.io/port
 
 ## PhD proposal
 
-The **PhD Proposal** button opens the public reader at [seunghu.kim/phd](https://www.seunghu.kim/phd/). Select an inline reference to inspect its author, source, locator and associated illustrations beside the paragraph. **Explore citations by page** in the bibliography shows where each source appears. The reader prints the statement separately from the proposal and its addenda.
+The **PhD Proposal** button opens the public reader at [seunghu.kim/phd](https://www.seunghu.kim/phd/). Hover over a numbered citation, focus it with the keyboard, or tap it to see the source link, locator and any linked illustrations. A figure reference previews the credited image. Select the image to enlarge it, or press Escape to return to the text. **Explore citations by page** in the bibliography shows where each source appears. The reader prints the statement separately from the proposal and its addenda.
 
 ### Open the writing studio
 

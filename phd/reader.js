@@ -11,6 +11,8 @@ const sourcesById = new Map();
 const figuresById = new Map();
 const occurrences = new Map();
 let citationNote, activeMarker;
+let notePinned = false;
+let leaveTimer;
 
 function el(tag, value = "", className = "") {
   const element = document.createElement(tag);
@@ -33,14 +35,12 @@ function textWithLinks(parent, text) {
   for (const match of text.matchAll(pattern)) {
     parent.append(text.slice(end, match.index));
     if (match[1] && figuresById.has(match[2])) {
-      const {item, number} = figuresById.get(match[2]);
+      const figure = figuresById.get(match[2]);
+      const {item, number} = figure;
       const link = el("a", "Fig. " + number, "fig-mark");
       link.href = "#figure-" + item.id;
-      link.addEventListener("click", event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !item.src) return;
-        event.preventDefault();
-        openFigure(item, number, item.src);
-      });
+      link.setAttribute("aria-label", "View figure " + number + ", " + item.caption);
+      enablePreview(link, item.sourceId, figure);
       parent.append(link);
     } else if (match[2]) {
       const id = match[2];
@@ -52,12 +52,7 @@ function textWithLinks(parent, text) {
         link.id = "cite-" + id + "-" + (uses.length + 1);
         uses.push(link);
         link.setAttribute("aria-label", "Inspect reference " + number + ", " + sourcesById.get(id).title);
-        link.setAttribute("aria-expanded", "false");
-        link.addEventListener("click", event => {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          inspectSource(link, id);
-        });
+        enablePreview(link, id);
         parent.append(link);
       } else {
         parent.append(el("span", match[0], "missing-citation"));
@@ -151,6 +146,11 @@ function renderDocuments(data) {
   data.figures.forEach((item, i) => figuresById.set(item.id, {item, number: i + 1}));
   const status = data.status === "Application edition" ? data.status : "Working draft";
   document.querySelector("#edition-status").textContent = status;
+  const title = data.title.trim();
+  if (title && !/^(?:phd|research) proposal$/i.test(title)) {
+    document.querySelector("#manuscript-title").textContent = title;
+    document.title = title + " · Seunghu Kim";
+  }
   const signature = "Seunghu Kim · ETH Zürich · " + status;
   const statement = section("motivation", "Motivation statement", "Print statement", "motivation");
   statement.append(editionMeta(wordCount(data.motivation) + " / 200 words"), editionMeta(signature, "print-only byline"), prose(data.motivation));
@@ -161,7 +161,7 @@ function renderDocuments(data) {
     if (url) footnote.href = url;
     mark.after(footnote);
   }
-  const outline = section("proposal", data.title || "Research proposal", "Print proposal + addenda", "proposal");
+  const outline = section("proposal", "Research outline", "Print proposal + addenda", "proposal");
   if (data.subtitle) outline.append(editionMeta(data.subtitle));
   // The document title can be freely edited; keep the navigation label predictable.
   contents.lastElementChild.firstChild.textContent = "Research proposal";
@@ -174,73 +174,170 @@ function renderDocuments(data) {
       if (data.subtitle) leaf.append(el("p", data.subtitle, "print-only paper-subtitle"));
       leaf.append(editionMeta(signature, "print-only byline"));
     }
-    leaf.append(textWithLinks(el("h3"), page.heading || "Untitled page"));
+    const heading = el("h3");
+    heading.append(el("span", (i + 1) + ".", "section-number"));
+    leaf.append(textWithLinks(heading, page.heading || "Untitled page"));
+    const shownFigures = new Set();
     for (const part of page.sections) {
       if (part.heading) leaf.append(textWithLinks(el("h4"), part.heading));
-      leaf.append(prose(part.body));
+      const body = prose(part.body);
+      for (const paragraph of body.querySelectorAll("p")) {
+        const plates = [];
+        for (const ref of paragraph.querySelectorAll(".fig-mark")) {
+          const id = ref.hash.slice("#figure-".length);
+          const figure = figuresById.get(id);
+          if (figure && !shownFigures.has(id)) {
+            shownFigures.add(id);
+            plates.push(figurePlate(figure.item, figure.number, true));
+          }
+        }
+        paragraph.after(...plates);
+      }
+      leaf.append(body);
     }
     outline.append(leaf);
     jump(leaf.id, page.heading.replace(/\[\[[^\]]+\]\]/g, "").trim() || "Untitled page", i + 1);
   }
 }
 
-function closeNote(returnFocus = true) {
+function closeNote(returnFocus = false) {
+  clearTimeout(leaveTimer);
   if (!citationNote) return;
   citationNote.remove();
   activeMarker.setAttribute("aria-expanded", "false");
   activeMarker.removeAttribute("aria-controls");
   if (returnFocus) activeMarker.focus({preventScroll: true});
   activeMarker = citationNote = null;
+  notePinned = false;
 }
 
-function inspectSource(marker, id) {
-  const wasOpen = marker === activeMarker;
-  closeNote(false);
-  if (wasOpen) return;
+function positionNote() {
+  if (!citationNote || dialog.open) return;
+  const anchor = activeMarker.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft || 0;
+  const top = viewport?.offsetTop || 0;
+  const right = left + (viewport?.width || document.documentElement.clientWidth);
+  const bottom = top + (viewport?.height || innerHeight);
+  if (anchor.bottom <= top || anchor.top >= bottom || anchor.right <= left || anchor.left >= right) {
+    closeNote();
+    return;
+  }
+  const inset = 8;
+  const below = bottom - anchor.bottom - inset;
+  const above = anchor.top - top - inset;
+  citationNote.style.maxWidth = (right - left - inset * 2) + "px";
+  citationNote.style.maxHeight = Math.max(1, below, above) + "px";
+  const card = citationNote.getBoundingClientRect();
+  const x = Math.min(right - inset - card.width, Math.max(left + inset, anchor.left - 12));
+  // Keep the card touching the marker so a slow pointer can cross into it.
+  const y = below >= card.height || below >= above ? anchor.bottom : anchor.top - card.height;
+  citationNote.style.left = x + "px";
+  citationNote.style.top = y + "px";
+}
+
+function scheduleClose() {
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(() => {
+    if (!citationNote || notePinned || dialog.open) return;
+    const focus = document.activeElement;
+    if (activeMarker !== focus && !citationNote.contains(focus) &&
+        !activeMarker.matches(":hover") && !citationNote.matches(":hover")) closeNote();
+  }, 220);
+}
+
+function modifiedClick(event) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+function enablePreview(marker, id, figure) {
+  marker.setAttribute("aria-expanded", "false");
+  marker.addEventListener("pointerenter", event => {
+    if (event.pointerType === "touch" || notePinned || citationNote?.contains(document.activeElement)) return;
+    inspectReference(marker, id, figure);
+  });
+  marker.addEventListener("pointerleave", scheduleClose);
+  marker.addEventListener("focus", () => inspectReference(marker, id, figure));
+  marker.addEventListener("click", event => {
+    if (modifiedClick(event)) return;
+    if (figure) {
+      if (!figure.item.src) return;
+      event.preventDefault();
+      marker.focus({preventScroll: true});
+      notePinned = true;
+      openFigure(figure.item, figure.number, figure.item.src);
+      return;
+    }
+    event.preventDefault();
+    if (activeMarker === marker && notePinned) {
+      closeNote();
+      return;
+    }
+    inspectReference(marker, id);
+    notePinned = true;
+  });
+}
+
+function inspectReference(marker, id, figure) {
+  clearTimeout(leaveTimer);
+  if (marker === activeMarker) return;
+  closeNote();
   const source = sourcesById.get(id);
-  const number = sourceNumbers.get(id);
-  const note = el("aside", "", "citation-note");
+  const label = figure ? "Figure " + figure.number : "Reference " + sourceNumbers.get(id);
+  const note = el("span", "", "citation-note");
   note.id = "citation-note";
-  note.setAttribute("aria-label", "Reference " + number);
-  note.tabIndex = -1;
-  const bar = el("div", "", "note-bar");
-  bar.append(el("strong", "Reference " + number));
+  note.setAttribute("role", "region");
+  note.setAttribute("aria-label", label);
+  const bar = el("span", "", "note-bar");
+  bar.append(el("strong", label));
   const close = el("button", "Close ×");
   close.type = "button";
-  close.addEventListener("click", () => closeNote());
+  close.addEventListener("click", () => closeNote(true));
   bar.append(close);
-  note.append(bar, el("cite", source.title));
-  note.append(el("div", [source.author, source.publication, source.year].filter(Boolean).join(" · ")));
-  if (source.locator) note.append(el("div", source.locator, "source-locator"));
-  for (const {item, number: figureNumber} of figuresById.values()) {
-    if (item.sourceId !== id || !item.src) continue;
+  note.append(bar);
+  if (source) {
+    note.append(el("cite", source.title));
+    note.append(el("span", [source.author, source.publication, source.year].filter(Boolean).join(" · "), "source-author"));
+    if (source.locator) note.append(el("span", source.locator, "source-locator"));
+  }
+  const plates = figure ? [figure] : [...figuresById.values()].filter(record => record.item.sourceId === id);
+  for (const {item, number: figureNumber} of plates) {
+    if (!item.src) continue;
     const plate = el("button", "", "source-plate");
     plate.type = "button";
     const thumbnail = el("img");
     thumbnail.alt = item.alt;
     thumbnail.src = item.src;
     plate.append(thumbnail, el("span", "Fig. " + figureNumber + ". " + item.caption));
-    plate.addEventListener("click", () => openFigure(item, figureNumber, item.src));
+    plate.addEventListener("click", () => {
+      notePinned = true;
+      plate.focus({preventScroll: true});
+      openFigure(item, figureNumber, item.src);
+    });
     note.append(plate);
+    if (item.credit) note.append(el("span", item.credit, "plate-credit"));
   }
-  const actions = el("div", "", "note-actions");
-  if (safeURL(source.url)) {
+  const actions = el("span", "", "note-actions");
+  if (source && safeURL(source.url)) {
     const original = el("a", "Open source ↗");
     original.href = safeURL(source.url);
     original.target = "_blank"; original.rel = "noopener noreferrer";
     actions.append(original);
   }
-  const entry = el("a", "Bibliography entry");
-  entry.href = "#source-" + id;
+  const entry = el("a", figure ? "Figure in addenda" : "Bibliography entry");
+  entry.href = figure ? "#figure-" + figure.item.id : "#source-" + id;
+  entry.addEventListener("click", event => {
+    if (!modifiedClick(event)) requestAnimationFrame(() => closeNote());
+  });
   actions.append(entry);
   note.append(actions);
-  const paragraph = marker.closest("p, h3, h4, figcaption");
-  (paragraph || marker).after(note);
+  note.addEventListener("pointerenter", () => clearTimeout(leaveTimer));
+  note.addEventListener("pointerleave", scheduleClose);
+  marker.after(note);
   marker.setAttribute("aria-expanded", "true");
   marker.setAttribute("aria-controls", note.id);
   activeMarker = marker; citationNote = note;
-  note.focus({preventScroll:true});
-  if (note.getBoundingClientRect().bottom > innerHeight) note.scrollIntoView({block:"nearest"});
+  positionNote();
 }
 
 function addHeading(parent, id, title) {
@@ -274,7 +371,14 @@ function citationIndex() {
       const link = el("a", String(uses.length));
       link.href = "#" + uses[0].id;
       link.setAttribute("aria-label", source.title + ", " + label + ", " + uses.length + " citation(s). Go to first passage.");
-      link.addEventListener("click", () => inspectSource(uses[0], id));
+      link.addEventListener("click", event => {
+        if (modifiedClick(event)) return;
+        requestAnimationFrame(() => {
+          uses[0].focus({preventScroll: true});
+          inspectReference(uses[0], id);
+          notePinned = true;
+        });
+      });
       cell.append(link);
     }
   }
@@ -291,6 +395,36 @@ function openFigure(item, number, src) {
   dialog.showModal();
 }
 
+function figurePlate(item, number, inText) {
+  const figure = el("figure", "", inText ? "text-plate" : "");
+  if (!inText) figure.id = "figure-" + item.id;
+  if (item.src) {
+    const image = el("img");
+    image.alt = item.alt;
+    image.src = item.src;
+    const button = el("button", "", "enlarge");
+    button.type = "button";
+    button.setAttribute("aria-label", "Enlarge figure " + number + ". " + item.alt);
+    button.append(image);
+    button.addEventListener("click", () => openFigure(item, number, image.src));
+    figure.append(button);
+  }
+  const caption = el("figcaption", "", "figure-caption");
+  caption.append(el("strong", "Fig. " + number + ". "), item.caption);
+  if (item.credit) caption.append(el("span", item.credit, "figure-credit"));
+  if (inText) {
+    const entry = el("a", "Figure record");
+    entry.href = "#figure-" + item.id;
+    caption.append(entry);
+  } else if (item.sourceId && sourcesById.has(item.sourceId)) {
+    const credit = el("span", "Source ");
+    textWithLinks(credit, "[[" + item.sourceId + "]]");
+    caption.append(credit);
+  }
+  figure.append(caption);
+  return figure;
+}
+
 function renderAddenda(data) {
   if (!data.sources.length && !data.figures.length && !data.timeline.trim()) return;
   const extra = section("addenda", "Addenda", "Print addenda", "addenda");
@@ -299,28 +433,7 @@ function renderAddenda(data) {
     const list = el("ol", "", "plates");
     data.figures.forEach((item, i) => {
       const entry = el("li");
-      const figure = el("figure");
-      figure.id = "figure-" + item.id;
-      if (item.src) {
-        const image = el("img");
-        image.alt = item.alt;
-        image.src = item.src;
-        const button = el("button", "", "enlarge");
-        button.type = "button";
-        button.setAttribute("aria-label", "Enlarge figure " + (i + 1) + ". " + item.alt);
-        button.append(image);
-        button.addEventListener("click", () => openFigure(item, i + 1, image.src));
-        figure.append(button);
-      }
-      const caption = el("figcaption", "Figure " + (i + 1) + ". " + item.caption, "figure-caption");
-      if (item.credit) caption.append(el("span", item.credit, "figure-credit"));
-      if (item.sourceId && sourcesById.has(item.sourceId)) {
-        const credit = el("span", "Source ");
-        textWithLinks(credit, "[[" + item.sourceId + "]]");
-        caption.append(credit);
-      }
-      figure.append(caption);
-      entry.append(figure);
+      entry.append(figurePlate(item, i + 1, false));
       list.append(entry);
     });
     extra.append(list);
@@ -362,15 +475,32 @@ function syncLocation() {
 }
 document.querySelector("#close-figure").addEventListener("click", () => dialog.close());
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && citationNote && !dialog.open) closeNote();
+  if (event.key === "Escape" && citationNote && !dialog.open) {
+    closeNote(citationNote.contains(document.activeElement));
+  }
 });
-const compact = matchMedia("(max-width: 700px)");
-const toc = document.querySelector("details.sticky");
-function fitContents() { toc.open = !compact.matches; }
-fitContents();
-compact.addEventListener("change", fitContents);
+function dismissOutside(event) {
+  if (citationNote && !dialog.open && event.target !== activeMarker && !citationNote.contains(event.target)) closeNote();
+}
+document.addEventListener("pointerdown", dismissOutside);
+document.addEventListener("focusin", dismissOutside);
+window.addEventListener("resize", positionNote);
+window.addEventListener("scroll", positionNote, {passive: true});
+window.visualViewport?.addEventListener("resize", positionNote);
+window.visualViewport?.addEventListener("scroll", positionNote);
+window.addEventListener("beforeprint", () => closeNote());
+const toc = document.querySelector(".paper-menu");
 contents.addEventListener("click", event => {
-  if (compact.matches && event.target.closest("a")) toc.open = false;
+  if (event.target.closest("a")) toc.open = false;
+});
+document.addEventListener("pointerdown", event => {
+  if (toc.open && !toc.contains(event.target)) toc.open = false;
+});
+toc.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    toc.open = false;
+    toc.querySelector("summary").focus();
+  }
 });
 window.addEventListener("hashchange", syncLocation);
 
