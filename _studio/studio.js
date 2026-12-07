@@ -279,7 +279,7 @@ function manuscript() {
   const draft = state.draft;
   rail.classList.add("document-rail");
   const jump = get("chapter-jump");
-  jump.replaceChildren(new Option("Motivation statement", "-1"));
+  jump.replaceChildren(new Option("Short motivation statement", "-1"));
   draft.pages.forEach((page, idx) => jump.add(new Option((idx + 1) + ". " + (page.heading || "Untitled page"), String(idx))));
   jump.value = String(state.page);
   rail.append(railButton("Short motivation statement", state.page === -1, () => selectPage(-1)));
@@ -288,7 +288,7 @@ function manuscript() {
   });
   paper.classList.add("manuscript-paper");
   if (state.page === -1) {
-    paper.append(heading("Motivation statement"), writingBlock(draft, "motivation", "Statement", 200));
+    paper.append(heading("Short motivation statement"), writingBlock(draft, "motivation", "Statement", 200));
     return;
   }
   const page = draft.pages[state.page];

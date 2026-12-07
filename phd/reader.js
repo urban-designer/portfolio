@@ -184,9 +184,9 @@ function renderDocuments(data) {
     document.querySelector("#manuscript-title").textContent = title;
     document.title = title + " · Seunghu Kim";
   }
-  const signature = "Seunghu Kim · ETH Zürich · " + status;
+  const signature = "Seunghu Kim · " + status;
   const motivation = data.motivation.trim();
-  const statement = section("motivation", "Motivation statement", motivation && "Print statement", "motivation");
+  const statement = section("motivation", "Short motivation statement", motivation && "Print statement", "motivation");
   if (motivation) {
     statement.append(editionMeta(wordCount(motivation) + " / 200 words"), editionMeta(signature, "print-only byline"), prose(motivation));
   } else {
