@@ -1,3 +1,12 @@
+.ref-mark {
+  font: inherit;
+  vertical-align: baseline;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .13em;
+  overflow-wrap: anywhere;
+}
+.citation-print { display: none; }
 .citation-note {
   position: fixed;
   z-index: 12;

@@ -12,6 +12,7 @@ const figuresById = new Map();
 const occurrences = new Map();
 let citationNote, activeMarker;
 let notePinned = false;
+let markerLine = 0;
 let leaveTimer;
 
 function el(tag, value = "", className = "") {
@@ -29,35 +30,68 @@ function safeURL(value) {
   return "";
 }
 
-function textWithLinks(parent, text) {
-  const pattern = /\[\[(fig:)?([a-z0-9-]+)\]\]|https?:\/\/[^\s<>"\[\]]+/g;
-  let end = 0;
-  for (const match of text.matchAll(pattern)) {
-    parent.append(text.slice(end, match.index));
-    if (match[1] && figuresById.has(match[2])) {
-      const figure = figuresById.get(match[2]);
+function sourceLabel(source) {
+  if (source.citationLabel?.trim()) return source.citationLabel.trim();
+  const author = source.author?.trim() || source.title?.trim() || "Untitled source";
+  return author + ", " + (source.year?.trim() || "n.d.");
+}
+
+function referenceLink(token) {
+  const key = token.slice(2, -2);
+  if (key.startsWith("fig:")) {
+    const figure = figuresById.get(key.slice(4));
+    if (figure) {
       const {item, number} = figure;
       const link = el("a", "Fig. " + number, "fig-mark");
       link.href = "#figure-" + item.id;
       link.setAttribute("aria-label", "View figure " + number + ", " + item.caption);
       enablePreview(link, item.sourceId, figure);
-      parent.append(link);
-    } else if (match[2]) {
-      const id = match[2];
-      const number = sourceNumbers.get(id);
-      if (number && !match[1]) {
-        const link = el("a", "[" + number + "]", "ref-mark");
-        link.href = "#source-" + id;
-        const uses = occurrences.get(id);
-        link.id = "cite-" + id + "-" + (uses.length + 1);
-        uses.push(link);
-        link.setAttribute("aria-label", "Inspect reference " + number + ", " + sourcesById.get(id).title);
-        enablePreview(link, id);
+      return link;
+    }
+  } else if (sourcesById.has(key)) {
+    const source = sourcesById.get(key);
+    const number = sourceNumbers.get(key);
+    const label = sourceLabel(source);
+    const link = el("a", "", "ref-mark");
+    link.href = "#source-" + key;
+    link.append(el("span", label, "citation-screen"), el("span", "[" + number + "]", "citation-print"));
+    const uses = occurrences.get(key);
+    link.id = "cite-" + key + "-" + (uses.length + 1);
+    uses.push(link);
+    link.setAttribute("aria-label", "Inspect reference " + number + ", " + source.title + ", " + label);
+    enablePreview(link, key);
+    return link;
+  }
+  return el("span", token, "missing-citation");
+}
+
+function textWithLinks(parent, text) {
+  const pattern = /\[\[(?:fig:)?[a-z0-9-]+\]\](?:[ \t]*\[\[(?:fig:)?[a-z0-9-]+\]\])*|https?:\/\/[^\s<>"\[\]]+/g;
+  let end = 0;
+  for (const match of text.matchAll(pattern)) {
+    const before = text.slice(end, match.index);
+    end = match.index + match[0].length;
+    if (match[0].startsWith("[[")) {
+      const links = match[0].match(/\[\[(?:fig:)?[a-z0-9-]+\]\]/g).map(referenceLink);
+      const hasSource = links.some(link => link.classList.contains("ref-mark"));
+      const wrapped = /\(\s*$/.test(before) && /^\s*\)/.test(text.slice(end));
+      const wrap = hasSource && !wrapped;
+      // Older draft text commonly places the citation just after a sentence-ending period.
+      const stop = wrap && before.match(/([.!?])([ \t]*)$/);
+      parent.append(stop ? before.slice(0, stop.index) + (stop[2] || " ") : before);
+      if (wrap && !stop && /[\p{L}\p{N})\]"'”’]$/u.test(before)) parent.append(" ");
+      if (wrap) parent.append(el("span", "(", "citation-screen"));
+      for (const [index, link] of links.entries()) {
+        if (index) {
+          if (hasSource) parent.append(el("span", ";", "citation-screen"));
+          parent.append(" ");
+        }
         parent.append(link);
-      } else {
-        parent.append(el("span", match[0], "missing-citation"));
       }
+      if (wrap) parent.append(el("span", ")", "citation-screen"));
+      if (stop) parent.append(stop[1]);
     } else {
+      parent.append(before);
       const clean = match[0].replace(/[.,;:!?]+$/, "");
       const url = safeURL(clean);
       if (url) {
@@ -66,7 +100,6 @@ function textWithLinks(parent, text) {
         parent.append(link, match[0].slice(clean.length));
       } else parent.append(match[0]);
     }
-    end = match.index + match[0].length;
   }
   parent.append(text.slice(end));
   return parent;
@@ -157,7 +190,7 @@ function renderDocuments(data) {
   for (const mark of statement.querySelectorAll(".ref-mark")) {
     const source = sourcesById.get(mark.hash.slice("#source-".length));
     const url = safeURL(source.url);
-    const footnote = el(url ? "a" : "span", url ? mark.textContent : " (" + source.title + ")", "statement-ref");
+    const footnote = el(url ? "a" : "span", url ? "[" + sourceNumbers.get(source.id) + "]" : " (" + source.title + ")", "statement-ref");
     if (url) footnote.href = url;
     mark.after(footnote);
   }
@@ -213,7 +246,8 @@ function closeNote(returnFocus = false) {
 
 function positionNote() {
   if (!citationNote || dialog.open) return;
-  const anchor = activeMarker.getBoundingClientRect();
+  const lines = activeMarker.getClientRects();
+  const anchor = lines[Math.min(markerLine, lines.length - 1)] || activeMarker.getBoundingClientRect();
   const viewport = window.visualViewport;
   const left = viewport?.offsetLeft || 0;
   const top = viewport?.offsetTop || 0;
@@ -254,7 +288,7 @@ function enablePreview(marker, id, figure) {
   marker.setAttribute("aria-expanded", "false");
   marker.addEventListener("pointerenter", event => {
     if (event.pointerType === "touch" || notePinned || citationNote?.contains(document.activeElement)) return;
-    inspectReference(marker, id, figure);
+    inspectReference(marker, id, figure, event);
   });
   marker.addEventListener("pointerleave", scheduleClose);
   marker.addEventListener("focus", () => inspectReference(marker, id, figure));
@@ -278,7 +312,7 @@ function enablePreview(marker, id, figure) {
   });
 }
 
-function inspectReference(marker, id, figure) {
+function inspectReference(marker, id, figure, pointer) {
   clearTimeout(leaveTimer);
   if (marker === activeMarker) return;
   closeNote();
@@ -337,6 +371,9 @@ function inspectReference(marker, id, figure) {
   marker.setAttribute("aria-expanded", "true");
   marker.setAttribute("aria-controls", note.id);
   activeMarker = marker; citationNote = note;
+  markerLine = pointer ? Math.max(0, Array.from(marker.getClientRects()).findIndex(rect =>
+    pointer.clientX >= rect.left && pointer.clientX <= rect.right &&
+    pointer.clientY >= rect.top && pointer.clientY <= rect.bottom)) : 0;
   positionNote();
 }
 
@@ -453,7 +490,8 @@ function renderAddenda(data) {
         link.append(cite);
         item.append(link);
       } else item.append(cite);
-      const publication = [source.publication, source.year].filter(Boolean).join(", ");
+      const labelledDate = source.citationLabel?.match(/(?:^|,\s*)((?:\d{4}|n\.d\.)-?[a-z]?)$/i)?.[1];
+      const publication = [source.publication, labelledDate || source.year || "n.d."].filter(Boolean).join(", ");
       if (publication) item.append(". " + publication);
       if (source.locator) item.append(". " + source.locator);
       list.append(item);
@@ -480,7 +518,7 @@ document.addEventListener("keydown", event => {
   }
 });
 function dismissOutside(event) {
-  if (citationNote && !dialog.open && event.target !== activeMarker && !citationNote.contains(event.target)) closeNote();
+  if (citationNote && !dialog.open && !activeMarker.contains(event.target) && !citationNote.contains(event.target)) closeNote();
 }
 document.addEventListener("pointerdown", dismissOutside);
 document.addEventListener("focusin", dismissOutside);

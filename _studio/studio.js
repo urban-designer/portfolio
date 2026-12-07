@@ -321,6 +321,7 @@ function addSource(previous) {
   const source = {
     id: uniqueId("source"), title: previous?.title || "", author: previous?.author || "",
     year: previous?.year || "", publication: previous?.publication || "", url: previous?.url || "",
+    citationLabel: previous?.citationLabel || "",
     locator: "", quote: "", notes: "", tags: [],
   };
   state.draft.sources.push(source);
@@ -340,7 +341,7 @@ function evidence() {
     const terms = state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     list.replaceChildren();
     for (const source of state.draft.sources) {
-      const searchable = [sourceName(source), source.publication, source.quote, source.notes, ...source.tags].join(" ").toLowerCase();
+      const searchable = [sourceName(source), source.citationLabel, source.publication, source.quote, source.notes, ...source.tags].join(" ").toLowerCase();
       if (!terms.every(term => searchable.includes(term))) continue;
       const button = action("", () => {state.source = source.id; render();}, "record-button");
       button.append(node("strong", "", source.title || "Untitled source"));
@@ -375,6 +376,9 @@ function evidence() {
     field("Page or other locator", locator));
   const url = field("Source link", bound(source, "url", {type: "url"}));
   url.classList.add("wide"); grid.append(url);
+  const label = field("In-text citation label (optional)", bound(source, "citationLabel", {after: redraw}),
+    "For example, da Cunha, 2018. The reader adds parentheses.");
+  label.classList.add("wide"); grid.append(label);
   const tags = node("input");
   tags.value = source.tags.join(", ");
   tags.addEventListener("input", () => {

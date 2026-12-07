@@ -27,7 +27,7 @@ MAX_BODY = 32 * 1024 * 1024
 MAX_IMAGE = 3 * 1024 * 1024
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 MARKER = re.compile(r"\[\[([^\[\]\n]*)\]\]")
-BIBLIOGRAPHIC = ("id", "author", "title", "year", "publication", "url", "locator")
+BIBLIOGRAPHIC = ("id", "author", "title", "year", "publication", "url", "locator", "citationLabel")
 FIGURE = ("id", "src", "alt", "caption", "credit", "sourceId")
 PAGE_PLAN = [
     ("Research premise", ("Abstract", "Research context")),
@@ -204,7 +204,7 @@ def public_edition(draft, strict):
 
     references = []
     for key, source in cited_sources.items():
-        item = {key: source[key] for key in BIBLIOGRAPHIC}
+        item = strings(source, BIBLIOGRAPHIC)
         if not item["title"].strip():
             errors.append(f"Add a title to cited source {key}.")
         if item["url"] and not web_link(item["url"], ("http", "https")):
@@ -262,6 +262,8 @@ class Notebook:
             revision, value = db.execute("SELECT revision, draft FROM manuscript WHERE id=1").fetchone()
         draft = json.loads(value)
         draft.setdefault("status", "Working draft")
+        for source in draft["sources"]:
+            source.setdefault("citationLabel", "")
         for figure in draft["figures"]:
             figure.setdefault("sourceId", "")
         return {"revision": revision, "draft": draft}

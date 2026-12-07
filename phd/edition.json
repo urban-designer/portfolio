@@ -74,7 +74,8 @@
       "year": "2025",
       "publication": "Conflict Urbanism, Center for Spatial Research, Columbia University",
       "url": "https://centerforspatialresearch.github.io/conflict_urbanism_sp2025/2025/05/02/Kaplan-Kim.html",
-      "locator": "The Lines of Jamaica Bay, discussion of Figure 3"
+      "locator": "The Lines of Jamaica Bay, discussion of Figure 3",
+      "citationLabel": "Kaplan & Kim, 2025"
     },
     {
       "id": "lus-programme",
@@ -83,7 +84,8 @@
       "year": "",
       "publication": "ETH Zürich",
       "url": "https://lus.arch.ethz.ch/doctoral-program/about/",
-      "locator": "The LUS Doctoral Programme"
+      "locator": "The LUS Doctoral Programme",
+      "citationLabel": "LUS, n.d.-b"
     },
     {
       "id": "da-cunha",
@@ -92,7 +94,8 @@
       "year": "2018",
       "publication": "University of Pennsylvania Press",
       "url": "https://www.pennpress.org/9780812249996/the-invention-of-rivers/",
-      "locator": "Preface, first paragraph in the publisher’s excerpt"
+      "locator": "Preface, first paragraph in the publisher’s excerpt",
+      "citationLabel": "da Cunha, 2018"
     },
     {
       "id": "dreaming-ruins",
@@ -101,7 +104,8 @@
       "year": "2024",
       "publication": "B.Arch. capstone, University of Arizona",
       "url": "https://www.seunghu.kim/files/dreaming-the-ruins.pdf#page=2",
-      "locator": "p. 2, four-phase model study"
+      "locator": "p. 2, four-phase model study",
+      "citationLabel": "Kim, 2024"
     },
     {
       "id": "lus-call",
@@ -110,7 +114,8 @@
       "year": "",
       "publication": "ETH Zürich Job Board",
       "url": "https://www.jobs.ethz.ch/job/view/JOPG_ethz_DSOUeYRv7Kyn2l53ah",
-      "locator": "Curious? So are we. Application documents and format"
+      "locator": "Curious? So are we. Application documents and format",
+      "citationLabel": "LUS, n.d.-a"
     }
   ],
   "figures": [

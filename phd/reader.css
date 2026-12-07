@@ -33,7 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .contents .supplement a { padding-left: 1.5rem; }
 .programme-links { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
 .document-heading { text-align: center; padding: 2.2rem 0 1.8rem; }
-h1 { margin: 0 auto 1.15rem; max-width: 30ch; font: bold clamp(1.65rem, 3.2vw, 2.15rem)/1.12 var(--serif); text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.025em; }
+h1 { margin: 0 auto 1.15rem; max-width: 32ch; font: bold clamp(1.65rem, 3.2vw, 2.2rem)/1.13 "Times New Roman", Times, serif; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.012em; }
 .author { margin: 0; font-weight: bold; font-size: 1rem; }
 .author a { color: inherit; text-decoration: none; }
 .author a:hover { text-decoration: underline; }
@@ -74,6 +74,9 @@ dialog::backdrop { background: rgb(20 23 23 / 65%); }
 .dialog-bar button { border: 1px solid var(--rule); background: white; padding: .24rem .6rem; }
 dialog p { margin-bottom: 0; }
 .footer { display: flex; justify-content: space-between; gap: .7rem; border-top: 1px solid var(--rule); padding: .75rem 0 1rem; color: var(--muted); }
+@media screen and (min-width: 700px) {
+  #manuscript .prose p { text-align: justify; hyphens: auto; }
+}
 @media (max-width: 850px) {
   .reader-sheet { margin: 0 auto; border: 0; }
 }

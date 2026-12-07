@@ -14,13 +14,13 @@ Check out my live site here: [seunghu.kim](https://urban-designer.github.io/port
 
 ## PhD proposal
 
-The **PhD Proposal** button opens the public reader at [seunghu.kim/phd](https://www.seunghu.kim/phd/). Hover over a numbered citation, focus it with the keyboard, or tap it to see the source link, locator and any linked illustrations. A figure reference previews the credited image. Select the image to enlarge it, or press Escape to return to the text. **Explore citations by page** in the bibliography shows where each source appears. The reader prints the statement separately from the proposal and its addenda.
+The **PhD Proposal** button opens the public reader at [seunghu.kim/phd](https://www.seunghu.kim/phd/). Hover over an author–date citation, focus it with the keyboard, or tap it to see the source link, locator and any linked illustrations. A figure reference previews the credited image. Select the image to enlarge it, or press Escape to return to the text. **Explore citations by page** in the bibliography shows where each source appears. The print edition uses numbered references and prints the statement separately from the proposal and its addenda.
 
 ### Open the writing studio
 
 On a Mac, double-click **Open Research Studio.command** in the `_studio` folder. Keep its Terminal window open while writing. Alternatively, run `python3 _studio/server.py --open` from the portfolio directory. The studio uses Python 3.9 or later and opens at [127.0.0.1:8765/studio/](http://127.0.0.1:8765/studio/).
 
-1. In **Evidence library**, add a source with its edition, passage, page or other locator, and tags. Use **Add another passage** when you reach a different page in the same book.
+1. In **Evidence library**, add a source with its edition, passage, page or other locator, and tags. Set its short in-text label, for example “da Cunha, 2018”. Use **Add another passage** when you reach a different page in the same book.
 2. In **Manuscript**, write the short statement or choose one of the four proposal pages. Place the cursor in a paragraph, select a source, and choose **Insert citation**. Draft changes are saved on this computer.
 3. In **Addenda**, upload or link photographs, maps or drawings. Give each a caption, credit and alternative text. Choose its library source to connect the figure to a citation. Select up to three illustrations for the public edition, then insert figure references in the manuscript.
 4. Choose **Preview** to read the saved draft. Use the print controls to save an A4 PDF at 100% with browser headers and footers turned off. Check the four main pages in print preview after substantial edits.
