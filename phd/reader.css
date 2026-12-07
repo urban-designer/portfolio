@@ -33,18 +33,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .contents .supplement a { padding-left: 1.5rem; }
 .programme-links { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--rule); }
 .document-heading { text-align: center; padding: 2.2rem 0 1.8rem; }
-h1 { margin: 0 auto 1.15rem; max-width: 32ch; font: bold clamp(1.65rem, 3.2vw, 2.2rem)/1.13 "Times New Roman", Times, serif; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.012em; }
-.author { margin: 0; font-weight: bold; font-size: 1rem; }
+h1 { margin: 0 auto 1rem; max-width: 32ch; font: bold clamp(1.5rem, 2.8vw, 1.8125rem)/1.15 "Times New Roman", Times, serif; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.012em; }
+.author { margin: 0; font-weight: bold; font-size: .9375rem; }
 .author a { color: inherit; text-decoration: none; }
 .author a:hover { text-decoration: underline; }
 .discipline, .programme { color: var(--muted); margin: .15rem auto 0; font-size: .84rem; line-height: 1.4; }
 .preview-notice { padding: .55rem 0; display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .reading-room { min-width: 0; padding-bottom: 2.1rem; }
 #manuscript h2, #manuscript h3, #manuscript h4 { font-family: var(--serif); line-height: 1.24; overflow-wrap: anywhere; }
-#manuscript h2 { margin: 0; font-size: 1.22rem; }
-#manuscript h3 { margin: .25rem 0 .8rem; font-size: 1.17rem; }
-#manuscript h4 { margin: 1rem 0 .3rem; font-size: 1.02rem; }
-#manuscript .prose p { font: 1.04rem/1.54 var(--serif); margin: .25rem 0 .7rem; overflow-wrap: anywhere; white-space: pre-line; }
+#manuscript h2 { margin: 0; font-size: 1.125rem; }
+#manuscript h3 { margin: .25rem 0 .7rem; font-size: 1.0625rem; }
+#manuscript h4 { margin: .9rem 0 .3rem; font-size: 1rem; }
+#manuscript .prose p { font: 1rem/1.5 var(--serif); margin: .25rem 0 .65rem; overflow-wrap: anywhere; white-space: pre-line; }
 #manuscript .prose p:last-child { margin-bottom: 0; }
 .document-header { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem .85rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: .32rem; }
 .print-button { background: transparent; border: 0; padding: .25rem 0; color: var(--link); font: .76rem/1.5 var(--sans); text-underline-offset: .18em; }
@@ -59,7 +59,7 @@ h1 { margin: 0 auto 1.15rem; max-width: 32ch; font: bold clamp(1.65rem, 3.2vw, 2
 .ref-mark { display: inline-block; color: var(--link); font: .78em/1.15 var(--sans); vertical-align: .23em; text-decoration: none; }
 .fig-mark { color: var(--link); font-size: .9em; white-space: nowrap; }
 .ref-list { padding-left: 1.6rem; }
-.ref-list li { margin-block: .52rem; padding-left: .2rem; font-size: .94rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ref-list li { margin-block: .52rem; padding-left: .2rem; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
 .ref-list li:target, .plates figure:target { background: #f2f3ec; outline: 3px solid #f2f3ec; }
 .plates { list-style: none; padding: 0; }
 .plates figure, .text-plate { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: end; gap: 1rem; padding-block: .7rem; margin: .9rem 0 1.1rem; border-block: 1px solid var(--rule); }
@@ -75,7 +75,7 @@ dialog::backdrop { background: rgb(20 23 23 / 65%); }
 dialog p { margin-bottom: 0; }
 .footer { display: flex; justify-content: space-between; gap: .7rem; border-top: 1px solid var(--rule); padding: .75rem 0 1rem; color: var(--muted); }
 @media screen and (min-width: 700px) {
-  #manuscript .prose p { text-align: justify; hyphens: auto; }
+  #manuscript .prose p { font-size: .9375rem; text-align: justify; hyphens: auto; }
 }
 @media (max-width: 850px) {
   .reader-sheet { margin: 0 auto; border: 0; }
