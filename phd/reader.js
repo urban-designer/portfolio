@@ -184,6 +184,10 @@ function renderDocuments(data) {
     document.querySelector("#manuscript-title").textContent = title;
     document.title = title + " · Seunghu Kim";
   }
+  const subtitle = data.subtitle?.trim() || "";
+  const subtitleLine = document.querySelector("#manuscript-subtitle");
+  subtitleLine.textContent = subtitle;
+  subtitleLine.hidden = !subtitle;
   const signature = "Seunghu Kim · " + status;
   const motivation = data.motivation.trim();
   const statement = section("motivation", "Short motivation statement", motivation && "Print statement", "motivation");
@@ -211,7 +215,6 @@ function renderDocuments(data) {
     outline.classList.add("empty-document");
     return;
   }
-  if (data.subtitle) outline.append(editionMeta(data.subtitle));
   for (const [i, page] of pages.entries()) {
     const leaf = el("section", "", "leaf");
     leaf.id = page.id;
@@ -219,7 +222,7 @@ function renderDocuments(data) {
     leaf.append(el("div", pageLabel + " of " + pages.length, "folio"));
     if (i === 0) {
       leaf.append(el("h2", data.title || "Research proposal", "print-only paper-title"));
-      if (data.subtitle) leaf.append(el("p", data.subtitle, "print-only paper-subtitle"));
+      if (subtitle) leaf.append(el("p", subtitle, "print-only paper-subtitle"));
       leaf.append(editionMeta(signature, "print-only byline"));
     }
     if (page.heading) {
@@ -565,7 +568,7 @@ window.addEventListener("hashchange", syncLocation);
 async function readEdition() {
   if (isPreview) document.querySelector("#preview-notice").hidden = false;
   try {
-    const response = await fetch(isPreview ? "/api/preview" : "edition.json?v=9", { cache: "no-cache" });
+    const response = await fetch(isPreview ? "/api/preview" : "edition.json?v=10", { cache: "no-cache" });
     if (!response.ok) throw new Error();
     const data = (await response.json()) ?? {
       title: "", motivation: "", pages: [], sources: [], figures: [], timeline: ""
