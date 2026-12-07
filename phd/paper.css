@@ -6,6 +6,7 @@ body { font: 11pt/1 "Times New Roman", Times, serif; }
 .masthead, .document-heading, .contents, .footer, .skip, .preview-notice, dialog, .print-button, .citation-note, .citation-index { display: none !important; }
 .print-only { display: block; }
 .document, .document + .document, .leaf { display: block; margin: 0; padding: 0; border: 0; }
+.document.empty-document { display: none; }
 .document + .document, .leaf + .leaf { break-before: page; page-break-before: always; }
 #proposal > .document-header, #proposal > .edition-meta, #motivation > .edition-meta { display: none; }
 body[data-print="proposal"] #motivation, body[data-print="motivation"] #proposal, body[data-print="motivation"] #addenda,

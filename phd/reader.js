@@ -185,8 +185,13 @@ function renderDocuments(data) {
     document.title = title + " · Seunghu Kim";
   }
   const signature = "Seunghu Kim · ETH Zürich · " + status;
-  const statement = section("motivation", "Motivation statement", "Print statement", "motivation");
-  statement.append(editionMeta(wordCount(data.motivation) + " / 200 words"), editionMeta(signature, "print-only byline"), prose(data.motivation));
+  const motivation = data.motivation.trim();
+  const statement = section("motivation", "Motivation statement", motivation && "Print statement", "motivation");
+  if (motivation) {
+    statement.append(editionMeta(wordCount(motivation) + " / 200 words"), editionMeta(signature, "print-only byline"), prose(motivation));
+  } else {
+    statement.classList.add("empty-document");
+  }
   for (const mark of statement.querySelectorAll(".ref-mark")) {
     const source = sourcesById.get(mark.hash.slice("#source-".length));
     const url = safeURL(source.url);
@@ -194,22 +199,34 @@ function renderDocuments(data) {
     if (url) footnote.href = url;
     mark.after(footnote);
   }
-  const outline = section("proposal", "Research outline", "Print proposal + addenda", "proposal");
+  const pages = data.pages.map((page, index) => ({
+    id: "page-" + (index + 1),
+    heading: page.heading.trim(),
+    sections: page.sections.filter(part => part.body.trim()),
+  })).filter(page => page.sections.length);
+  const hasAddenda = data.sources.length || data.figures.length || data.timeline.trim();
+  const printLabel = hasAddenda ? "Print proposal + addenda" : "Print proposal";
+  const outline = section("proposal", "Research proposal", pages.length && printLabel, "proposal");
+  if (!pages.length) {
+    outline.classList.add("empty-document");
+    return;
+  }
   if (data.subtitle) outline.append(editionMeta(data.subtitle));
-  // The document title can be freely edited; keep the navigation label predictable.
-  contents.lastElementChild.firstChild.textContent = "Research proposal";
-  for (const [i, page] of data.pages.entries()) {
+  for (const [i, page] of pages.entries()) {
     const leaf = el("section", "", "leaf");
-    leaf.id = "page-" + (i + 1);
-    leaf.append(el("div", "Page " + (i + 1) + " of " + data.pages.length, "folio"));
+    leaf.id = page.id;
+    const pageLabel = "Page " + (i + 1);
+    leaf.append(el("div", pageLabel + " of " + pages.length, "folio"));
     if (i === 0) {
       leaf.append(el("h2", data.title || "Research proposal", "print-only paper-title"));
       if (data.subtitle) leaf.append(el("p", data.subtitle, "print-only paper-subtitle"));
       leaf.append(editionMeta(signature, "print-only byline"));
     }
-    const heading = el("h3");
-    heading.append(el("span", (i + 1) + ".", "section-number"));
-    leaf.append(textWithLinks(heading, page.heading || "Untitled page"));
+    if (page.heading) {
+      const heading = el("h3");
+      heading.append(el("span", (i + 1) + ".", "section-number"));
+      leaf.append(textWithLinks(heading, page.heading));
+    }
     const shownFigures = new Set();
     for (const part of page.sections) {
       if (part.heading) leaf.append(textWithLinks(el("h4"), part.heading));
@@ -229,7 +246,7 @@ function renderDocuments(data) {
       leaf.append(body);
     }
     outline.append(leaf);
-    jump(leaf.id, page.heading.replace(/\[\[[^\]]+\]\]/g, "").trim() || "Untitled page", i + 1);
+    jump(leaf.id, page.heading.replace(/\[\[[^\]]+\]\]/g, "").trim() || pageLabel, i + 1);
   }
 }
 
@@ -386,7 +403,10 @@ function addHeading(parent, id, title) {
 }
 
 function citationIndex() {
-  const chapters = [["motivation", "Statement"], ...[1, 2, 3, 4].map(n => ["page-" + n, "p. " + n]), ["addenda", "Addenda"]];
+  const chapters = [];
+  if (!document.getElementById("motivation").classList.contains("empty-document")) chapters.push(["motivation", "Statement"]);
+  document.querySelectorAll(".leaf").forEach((page, index) => chapters.push([page.id, "p. " + (index + 1)]));
+  chapters.push(["addenda", "Addenda"]);
   const matrix = el("details", "", "citation-index");
   matrix.append(el("summary", "Explore citations by page"));
   const table = el("table");
@@ -545,14 +565,12 @@ window.addEventListener("hashchange", syncLocation);
 async function readEdition() {
   if (isPreview) document.querySelector("#preview-notice").hidden = false;
   try {
-    const response = await fetch(isPreview ? "/api/preview" : "edition.json", { cache: "no-cache" });
+    const response = await fetch(isPreview ? "/api/preview" : "edition.json?v=6", { cache: "no-cache" });
     if (!response.ok) throw new Error();
-    const data = await response.json();
+    const data = (await response.json()) ?? {
+      title: "", motivation: "", pages: [], sources: [], figures: [], timeline: ""
+    };
     manuscript.replaceChildren();
-    if (!data) {
-      manuscript.append(el("h2", "Manuscript in preparation"), el("p", "The motivation statement and research outline will appear here when the first edition is ready."));
-      return;
-    }
     contents.replaceChildren();
     renderDocuments(data);
     renderAddenda(data);

@@ -51,9 +51,6 @@ def blank_draft():
 
 
 def initial_draft(edition):
-    starter = STUDIO / "starter.json"
-    if starter.is_file():
-        return normalize(json.loads(starter.read_text(encoding="utf-8")))
     if edition.is_file():
         previous = json.loads(edition.read_text(encoding="utf-8"))
         if previous is not None:
@@ -169,13 +166,16 @@ def public_edition(draft, strict):
     edition["status"] = draft.get("status", "Working draft")
     manuscript = [draft["motivation"]]
     errors = []
-    if not draft["title"].strip() or not draft["motivation"].strip():
-        errors.append("Add a research title and a motivation statement.")
-    if len(MARKER.sub(" ", draft["motivation"]).split()) > 200:
-        errors.append("The motivation statement exceeds 200 words.")
+    application = edition["status"] == "Application edition"
+    if application:
+        if not draft["title"].strip() or not draft["motivation"].strip():
+            errors.append("Add a research title and a motivation statement.")
+        if len(MARKER.sub(" ", draft["motivation"]).split()) > 200:
+            errors.append("The motivation statement exceeds 200 words.")
     for number, page in enumerate(draft["pages"], 1):
-        if not page["heading"].strip() or not page["sections"] or any(
-            not s["heading"].strip() or not s["body"].strip() for s in page["sections"]
+        if application and (
+            not page["heading"].strip() or not page["sections"] or
+            any(not s["heading"].strip() or not s["body"].strip() for s in page["sections"])
         ):
             errors.append(f"Finish the heading and sections on page {number}.")
         manuscript.append(page["heading"])
