@@ -1,5 +1,7 @@
 # The author's private material and Python runtime files
 /_studio/starter.json
+/phd/edition.json
+/phd/.edition-*
 __pycache__/
 *.sqlite*
 *.db

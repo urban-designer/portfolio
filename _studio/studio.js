@@ -528,11 +528,11 @@ function addenda() {
     field("Alternative text", bound(item, "alt"), "Describe the visual information a reader needs."),
     field("Caption", bound(item, "caption", {rows: 2})),
     field("Credit and permissions", bound(item, "credit")),
-    field("Source for this illustration", source, "Optional. Links a selected illustration to its reference in the public edition."));
+    field("Source for this illustration", source, "Optional. Links a selected illustration to its reference in the manuscript."));
   const check = node("input"); check.type = "checkbox"; check.checked = item.include;
   const n = draft.figures.filter(figure => figure.include).length;
   check.disabled = !item.include && n >= 3;
-  const label = node("label", "check"); label.append(check, document.createTextNode("Include in public edition"));
+  const label = node("label", "check"); label.append(check, document.createTextNode("Include in preview and export"));
   check.addEventListener("change", () => {item.include = check.checked; changed(); render(); workspace.querySelector('input[type="checkbox"]')?.focus();});
   paper.append(label, node("p", "hint", n + " of 3 illustrations selected."));
   paper.append(action("Remove figure", async () => {
@@ -599,15 +599,15 @@ get("preview").addEventListener("click", async () => {
   if (await run(save)) location.assign("/phd/?preview=1");
 });
 get("release").addEventListener("click", async () => {
-  const ok = await confirmAction("Export the public edition?",
-    "This saves your draft and replaces the reader’s local edition with your statement, four proposal pages, cited references, timeline and selected figures. Reading notes, tags and uncited sources stay private. The site updates when the edition is deployed.",
+  const ok = await confirmAction("Export a local edition?",
+    "This saves your draft and replaces the local export with your statement, proposal, cited references, timeline and selected figures. Reading notes, tags and uncited sources stay in the studio.",
     "Export edition");
   if (!ok) return;
   await run(async () => {
     await save();
     await api("publish", "POST", {revision: state.revision});
     get("handoff").hidden = false;
-    notify("Public edition exported");
+    notify("Edition saved locally");
   });
 });
 get("backup").addEventListener("click", () => {

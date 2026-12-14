@@ -1,0 +1,4 @@
+# The writing studio and its preview are served only by the local studio server.
+exclude:
+  - _studio
+  - phd
